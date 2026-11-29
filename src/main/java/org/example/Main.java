@@ -21,33 +21,41 @@ void main() {
 
     Integer mode;
 
-    println("Inserisci 1, elimina 2, stampa tutto 3.");
-    mode = Integer.parseInt(readln());
+    while(true){
+        println("Inserisci 1, elimina 2, stampa tutto 3, esci 4");
+        mode = Integer.parseInt(readln());
 
-    switch(mode){
-        case 1:
-            println("Inserisci il nome: ");
-            String name = readln();
-            try{
-                Pokemon pokemon = api.getPokemon(name);
-                println(pokemon);
-                database.insertPokemon(pokemon);
-                println("Inserito con successo.");
-            }catch (Exception _){
-            }
-            break;
-        case 2:
-            println("Inserisci il nome: ");
-            name = readln();
-            try {
-                database.removePokemon(name.toLowerCase());
-                println("Eliminato con successo.");
-            } catch (DatabaseException _) {}
-            break;
-        case 3:
-            try
-            {
-                println(database.getAllPokemons());
-            }catch (Exception _){}
+        switch(mode){
+            case 1:
+                println("Inserisci il nome: ");
+                String name = readln();
+                try{
+                    Pokemon pokemon = api.getPokemon(name);
+                    println(pokemon);
+                    database.insertPokemon(pokemon);
+                    println("Inserito con successo.");
+                }catch (Exception _){
+                }
+                break;
+            case 2:
+                println("Inserisci il nome: ");
+                name = readln();
+                try {
+                    database.removePokemon(name.toLowerCase());
+                    println("Eliminato con successo.");
+                } catch (DatabaseException _) {}
+                break;
+            case 3:
+                try
+                {
+                    ArrayList<Pokemon> pokemons = database.getAllPokemons();
+                    for(Pokemon pokemon : pokemons){
+                        println(pokemon);
+                    }
+                }catch (Exception _){}
+                break;
+            case 4:
+                exit(0);
+        }
     }
 }

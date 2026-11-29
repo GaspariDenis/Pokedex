@@ -22,6 +22,6 @@ public class Pokemon {
 
     @Override
     public String toString() {
-        return "id: " + id + ", name: " + name + ", hp: " + hp + "\ntypes: " + types.toString();
+        return "id: " + id + ", name: " + name + ", hp: " + hp + ", types: " + types.toString();
     }
 }
