@@ -20,7 +20,7 @@ public class Database {
         return instance;
     }
 
-    private String url = "jdbc:sqlite:C:/Users/Gaspari/IdeaProjects/Pokedex/src/main/resources/database.db";
+    private String url = "jdbc:sqlite:C:/Users/12999304/Desktop/Pokedex/src/main/resources/database.db";
     private Connection connection;
 
     private Database(){
@@ -37,7 +37,7 @@ public class Database {
                 throw new SQLException("connection is invalid");
             }
 
-            if (isPokemonInDatabase(pokemon)) {
+            if (isPokemonInDatabase(pokemon.name)) {
                 return;
             }
 
@@ -137,14 +137,59 @@ public class Database {
         return new ArrayList<>(pokemons.values());
     }
 
-    public boolean isPokemonInDatabase(Pokemon pokemon) throws SQLException {
+    public Pokemon getPokemon(String name) throws DatabaseException {
+        try {
+            if(connection == null || !connection.isValid(5)) {
+                throw new SQLException("connection is invalid");
+            }
+        }catch (SQLException e){
+            throw new DatabaseException("Database", e.getMessage());
+        }
+
+        Pokemon pokemon = null;
+
+        String query =
+                "select * " +
+                        "from pokemon as p inner join appartiene as a on p.id = a.pokemonId " +
+                        "inner join tipo as t on a.nameType = t.name " +
+                        "where p.nome = ?";
+
+        try{
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, name);
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                if(pokemon == null) {
+                    pokemon = new Pokemon(
+                            String.valueOf(resultSet.getInt("id")),
+                            resultSet.getString("nome"),
+                            resultSet.getInt("hp")
+                    );
+                }
+                TipoAPI tipo = new TipoAPI(
+                        resultSet.getString("name"),
+                        resultSet.getString("url")
+                );
+                SlotType slotType = new SlotType(
+                        resultSet.getString("slot"),
+                        tipo
+                );
+                pokemon.types.add(slotType);
+            }
+        }catch (SQLException e){
+            throw new DatabaseException("Database", e.getMessage());
+        }
+        return pokemon;
+    }
+
+    public boolean isPokemonInDatabase(String nome) throws SQLException {
         if(connection == null || !connection.isValid(5)) {
             throw new SQLException("connection is invalid");
         }
 
-        String query = "select * from pokemon where id = ?";
+        String query = "select * from pokemon where nome = ?";
         PreparedStatement statement = connection.prepareStatement(query);
-        statement.setInt(1, Integer.parseInt(pokemon.id));
+        statement.setString(1, nome);
         ResultSet resultSet = statement.executeQuery();
         if(resultSet.next()) {
             return true;
