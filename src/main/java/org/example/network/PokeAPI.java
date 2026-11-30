@@ -1,10 +1,9 @@
 package org.example.network;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonSyntaxException;
 import org.example.exception.PokeAPIException;
 import org.example.vo.Pokemon;
-import org.example.vo.TipoAPI;
+import org.example.vo.Error;
 
 import java.io.IOException;
 import java.net.URI;
@@ -38,15 +37,17 @@ public class PokeAPI {
                 .GET()
                 .build();
 
-        HttpResponse<String> response;
+        HttpResponse<String> response = null;
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e) {
-            throw new PokeAPIException("PokeAPI", e.getMessage());
+            throw new PokeAPIException("PokeAPI", response.body());
         }
 
         if (response.statusCode() < 200 || response.statusCode() > 300) {
-            throw new PokeAPIException("PokeAPI", response.statusCode() + ": " + response.body());
+            Gson gson = new Gson();
+            Error error = gson.fromJson(response.body(), Error.class);
+            throw new PokeAPIException("PokeAPI", response.statusCode() + ": " + error.message);
         }
         return response.body();
     }
